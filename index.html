@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1c1c1c">
+
+<title>Wake-Up Coach</title>
+
+<style>
+
+body{
+background:#1c1c1c;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+font-family:Arial,sans-serif;
+}
+
+.device{
+width:380px;
+background:#3a3a3a;
+border-radius:20px;
+padding:20px;
+box-shadow:0 0 25px rgba(0,0,0,.5);
+}
+
+.title{
+text-align:center;
+font-size:24px;
+font-weight:bold;
+color:white;
+margin-bottom:15px;
+}
+
+.lcd{
+background:#103d10;
+border:4px solid #0f2d0f;
+border-radius:10px;
+padding:10px;
+margin-bottom:15px;
+}
+
+.lcd input{
+width:100%;
+background:transparent;
+border:none;
+outline:none;
+font-family:Consolas,monospace;
+font-size:14px;
+color:#00ff66;
+}
+
+.wires{
+text-align:center;
+margin-bottom:15px;
+}
+
+.wire{
+display:inline-block;
+width:18px;
+height:18px;
+border-radius:50%;
+margin:0 8px;
+}
+
+.greenlight{
+background:#43a047;
+}
+
+.bluelight{
+background:#1e88e5;
+}
+
+.purplelight{
+background:#8e24aa;
+}
+
+button{
+width:100%;
+padding:16px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+font-size:18px;
+color:white;
+cursor:pointer;
+font-weight:bold;
+transition:0.2s;
+}
+
+button:hover{
+transform:scale(1.02);
+}
+
+.reminder{
+background:#43a047;
+}
+
+.workout{
+background:#1e88e5;
+}
+
+.action{
+background:#8e24aa;
+}
+
+.status{
+margin-top:20px;
+text-align:center;
+color:#00ff66;
+min-height:40px;
+font-family:Consolas,monospace;
+font-size:14px;
+}
+
+.footer{
+margin-top:10px;
+text-align:center;
+font-size:12px;
+color:#999;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="device">
+
+<div class="title">
+⚡ WAKE-UP COACH
+</div>
+
+<div class="lcd">
+<input
+id="token"
+placeholder="PASTE PAVLOK TOKEN HERE">
+</div>
+
+<div class="wires">
+<span class="wire greenlight"></span>
+<span class="wire bluelight"></span>
+<span class="wire purplelight"></span>
+</div>
+
+<button
+class="reminder"
+onclick="sendZap(20)">
+🟢 GENTLE REMINDER
+</button>
+
+<button
+class="workout"
+onclick="sendZap(60)">
+🔵 WORKOUT TIME
+</button>
+
+<button
+class="action"
+onclick="sendZap(100)">
+🟣 GET MOVING
+</button>
+
+<div
+id="status"
+class="status">
+READY TO MOTIVATE...
+</div>
+
+<div class="footer">
+Accountability & Motivation Tool
+</div>
+
+</div>
+
+<script>
+
+window.addEventListener("load", () => {
+
+  const savedToken =
+  localStorage.getItem("pavlok_token");
+
+  if(savedToken){
+
+    document.getElementById("token")
+    .value = savedToken;
+
+  }
+
+});
+
+const messages = [
+"Reminder sent.",
+"Workout partner notified.",
+"Time to get moving.",
+"Activity request delivered.",
+"Motivation boost sent.",
+"Wake-up signal sent.",
+"Training session started."
+];
+
+async function sendZap(power){
+
+const token =
+document.getElementById("token")
+.value.trim();
+
+if(!token){
+alert("Insert Pavlok token");
+return;
+}
+
+localStorage.setItem(
+"pavlok_token",
+token
+);
+
+const status =
+document.getElementById("status");
+
+status.innerHTML =
+"SENDING...";
+
+try{
+
+const response =
+await fetch(
+"https://api.pavlok.com/api/v5/stimulus/send",
+{
+method:"POST",
+headers:{
+"Authorization":
+`Bearer ${token}`,
+"Content-Type":
+"application/json"
+},
+body:JSON.stringify({
+stimulus:{
+stimulusType:"zap",
+stimulusValue:power,
+reason:"Wake-Up Coach"
+}
+})
+}
+);
+
+if(response.ok){
+
+status.innerHTML =
+messages[
+Math.floor(
+Math.random() *
+messages.length
+)
+];
+
+}else{
+
+status.innerHTML =
+"REQUEST FAILED";
+
+}
+
+}catch(err){
+
+status.innerHTML =
+"CONNECTION FAILED";
+
+console.error(err);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
